@@ -1,0 +1,8 @@
+<xml>
+  <ToUserName><![CDATA[gh_qinghe_workshop]]></ToUserName>
+  <FromUserName><![CDATA[openid_local_tester]]></FromUserName>
+  <CreateTime>1714037059</CreateTime>
+  <MsgType><![CDATA[text]]></MsgType>
+  <Content><![CDATA[怎么退货]]></Content>
+  <MsgId>10002</MsgId>
+</xml>
