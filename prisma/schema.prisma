@@ -1,0 +1,81 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum SessionStatus {
+  ACTIVE
+  HANDED_OFF
+  EXTRACTED
+}
+
+enum MessageRole {
+  CUSTOMER
+  ASSISTANT
+}
+
+enum IntentLevel {
+  HIGH
+  MEDIUM
+  LOW
+}
+
+enum FollowUpStatus {
+  PENDING
+  IN_PROGRESS
+  DONE
+  SKIPPED
+}
+
+model ChatSession {
+  id                 String         @id @default(uuid())
+  openid             String
+  difyConversationId String?
+  status             SessionStatus  @default(ACTIVE)
+  lastActiveAt       DateTime
+  handedOffAt        DateTime?
+  extractedAt        DateTime?
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+  messages           ChatMessage[]
+  demandTicket       DemandTicket?
+
+  @@index([openid, status])
+  @@index([status, lastActiveAt])
+  @@map("chat_sessions")
+}
+
+model ChatMessage {
+  id          String      @id @default(uuid())
+  sessionId   String
+  session     ChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  role        MessageRole
+  content     String
+  wechatMsgId String?
+  createdAt   DateTime    @default(now())
+
+  @@index([sessionId, createdAt])
+  @@map("chat_messages")
+}
+
+model DemandTicket {
+  id              String         @id @default(uuid())
+  sessionId       String         @unique
+  session         ChatSession    @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  openid          String
+  intentLevel     IntentLevel
+  demandSummary   String
+  contactInfo     String?
+  suggestedAction String
+  followUpStatus  FollowUpStatus @default(PENDING)
+  triggerReason   String
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  @@index([intentLevel, followUpStatus])
+  @@map("demand_tickets")
+}

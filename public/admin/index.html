@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>客户需求看板 · 青禾工坊</title>
+    <link rel="stylesheet" href="/admin/admin.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">青禾工坊 · 本地中台</p>
+        <h1>客户需求看板</h1>
+      </div>
+      <nav>
+        <a class="active" href="/admin">需求看板</a>
+        <a href="/admin/knowledge">知识库管理</a>
+      </nav>
+    </header>
+
+    <main>
+      <p class="hint">按意向度分列。点卡片可查看原始聊天，并标记跟进状态。数据来自本地 PostgreSQL，默认走 stub，不连接真实微信或 Dify。</p>
+      <section class="board" id="board">
+        <div class="column" data-intent="HIGH">
+          <h2>高意向</h2>
+          <div class="cards" id="col-HIGH"></div>
+        </div>
+        <div class="column" data-intent="MEDIUM">
+          <h2>中意向</h2>
+          <div class="cards" id="col-MEDIUM"></div>
+        </div>
+        <div class="column" data-intent="LOW">
+          <h2>低意向</h2>
+          <div class="cards" id="col-LOW"></div>
+        </div>
+      </section>
+    </main>
+
+    <aside class="drawer hidden" id="drawer">
+      <div class="drawer-head">
+        <h2 id="drawer-title">需求详情</h2>
+        <button type="button" id="drawer-close">关闭</button>
+      </div>
+      <div id="drawer-body"></div>
+    </aside>
+
+    <script src="/admin/board.js"></script>
+  </body>
+</html>

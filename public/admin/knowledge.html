@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>知识库管理 · 青禾工坊</title>
+    <link rel="stylesheet" href="/admin/admin.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">青禾工坊 · 本地中台</p>
+        <h1>知识库管理</h1>
+      </div>
+      <nav>
+        <a href="/admin">需求看板</a>
+        <a class="active" href="/admin/knowledge">知识库管理</a>
+      </nav>
+    </header>
+
+    <main class="narrow">
+      <p class="hint">上传产品说明或售后文档。没有 Dify 密钥时，文件会保存到本地目录并返回成功，方便先把中台流程跑通。</p>
+      <form id="upload-form" class="upload-card">
+        <label>
+          选择文件
+          <input id="file-input" name="file" type="file" required />
+        </label>
+        <button type="submit">上传</button>
+        <p id="upload-result" class="result"></p>
+      </form>
+
+      <section>
+        <h2>已保存文件</h2>
+        <ul id="file-list" class="file-list"></ul>
+      </section>
+    </main>
+
+    <script src="/admin/knowledge.js"></script>
+  </body>
+</html>
