@@ -1,5 +1,8 @@
-import { Controller, Delete, Get, Inject, NotFoundException, Param } from '@nestjs/common';
+import { Controller, Delete, Get, Inject, NotFoundException, Param, Post } from '@nestjs/common';
 import { APP_CONFIG, AppConfig } from '../config/app-config';
+import { ChatStoreService } from '../chat/chat-store.service';
+import { DemandService } from '../demand/demand.service';
+import { PrismaService } from '../prisma/prisma.service';
 import { RedisService } from '../redis/redis.service';
 import { RelayService } from '../relay/relay.service';
 
@@ -9,6 +12,9 @@ export class DevController {
     @Inject(APP_CONFIG) private readonly config: AppConfig,
     private readonly redis: RedisService,
     private readonly relay: RelayService,
+    private readonly prisma: PrismaService,
+    private readonly chatStore: ChatStoreService,
+    private readonly demand: DemandService,
   ) {}
 
   private assertEnabled(): void {
@@ -20,10 +26,13 @@ export class DevController {
   @Get('status')
   async status() {
     this.assertEnabled();
+    await this.prisma.ping();
     return {
       wechatMode: this.config.wechatMode,
       difyMode: this.config.difyMode,
       redis: await this.redis.ping(),
+      postgres: 'ok',
+      sessionSilenceMs: this.config.sessionSilenceMs,
       note: 'stub 模式只证明本地中转链路，不代表已经接通真实微信或 Dify。',
     };
   }
@@ -50,5 +59,30 @@ export class DevController {
     this.assertEnabled();
     const conversationId = await this.relay.getConversationId(openid);
     return { openid, conversationId };
+  }
+
+  @Get('sessions/:openid')
+  async session(@Param('openid') openid: string) {
+    this.assertEnabled();
+    const session = await this.chatStore.getLatestSessionByOpenid(openid);
+    if (!session) {
+      return { openid, session: null, lastActiveRedis: null };
+    }
+    const lastActiveRedis = await this.chatStore.getLastActiveMs(session.id);
+    return { openid, session, lastActiveRedis };
+  }
+
+  @Post('extract/:openid')
+  async extract(@Param('openid') openid: string) {
+    this.assertEnabled();
+    const ticket = await this.demand.extractLatestByOpenid(openid, 'manual');
+    return { ticket };
+  }
+
+  @Post('scan-silence')
+  async scanSilence() {
+    this.assertEnabled();
+    const extracted = await this.demand.scanSilentSessions();
+    return { extracted };
   }
 }

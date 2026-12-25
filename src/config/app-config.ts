@@ -14,7 +14,12 @@ export interface AppConfig {
   wechatEncodingAesKey: string;
   difyApiBaseUrl: string;
   difyApiKey: string;
+  difyDatasetId: string;
   redisUrl: string;
+  databaseUrl: string;
+  sessionSilenceMs: number;
+  sessionScanIntervalMs: number;
+  knowledgeUploadDir: string;
 }
 
 function readMode(value: string | undefined, fallback: IntegrationMode): IntegrationMode {
@@ -30,6 +35,17 @@ function readBoolean(value: string | undefined, fallback: boolean): boolean {
     return fallback;
   }
   return ['1', 'true', 'yes', 'on'].includes(value.trim().toLowerCase());
+}
+
+function readPositiveInt(value: string | undefined, fallback: number): number {
+  if (value === undefined || value.trim() === '') {
+    return fallback;
+  }
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed) || parsed <= 0) {
+    throw new Error(`Invalid positive number "${value}".`);
+  }
+  return Math.floor(parsed);
 }
 
 export function loadAppConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
@@ -63,6 +79,11 @@ export function loadAppConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     wechatEncodingAesKey: (env.WECHAT_ENCODING_AES_KEY ?? '').trim(),
     difyApiBaseUrl: (env.DIFY_API_BASE_URL ?? 'https://api.dify.ai/v1').replace(/\/$/, ''),
     difyApiKey: (env.DIFY_API_KEY ?? '').trim(),
+    difyDatasetId: (env.DIFY_DATASET_ID ?? '').trim(),
     redisUrl: env.REDIS_URL ?? 'redis://127.0.0.1:6379',
+    databaseUrl: env.DATABASE_URL ?? 'postgresql://aicompany:aicompany@127.0.0.1:5433/aicompany',
+    sessionSilenceMs: readPositiveInt(env.SESSION_SILENCE_MS, 5 * 60 * 1000),
+    sessionScanIntervalMs: readPositiveInt(env.SESSION_SCAN_INTERVAL_MS, 5000),
+    knowledgeUploadDir: (env.KNOWLEDGE_UPLOAD_DIR ?? 'uploads/knowledge').trim() || 'uploads/knowledge',
   };
 }
